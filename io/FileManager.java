@@ -37,8 +37,8 @@ public class FileManager {
     }
 
     // Parses a CSV and returns a map from the given column name to a list of rows (header -> value).
-    public Map<String, List<Map<String, String>>> readCSVFile(String column) {
-        Map<String, List<Map<String, String>>> fileContents = new HashMap<>();
+    public List<Map<String, String>> readCSVFile() {
+        List<Map<String, String>> fileContents = new ArrayList<>();
 
         try(BufferedReader reader = new BufferedReader(new FileReader(this.FILE_PATH))) {
             String line = reader.readLine();
@@ -46,7 +46,7 @@ public class FileManager {
 
             // Reads the headers into an array & initializes the Map with given column
             String[] headers = line.split(",");
-            fileContents.put(column, new ArrayList<>());
+            fileContents.add(new HashMap<>());
             
             // Read the values into the Map
             while((line = reader.readLine()) != null) {
@@ -56,7 +56,7 @@ public class FileManager {
                 for(int i = 0; i < headers.length && i < values.length; i++) {
                     valueMap.put(headers[i], values[i]);
                 }
-                fileContents.get(column).add(valueMap);
+                fileContents.add(valueMap);
             }
         } catch(IOException e) {
             System.out.println(e.getMessage());
