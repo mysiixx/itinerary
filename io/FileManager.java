@@ -36,7 +36,7 @@ public class FileManager {
         }
     }
 
-    // Parses a CSV and returns a map from the given column name to a list of rows (header -> value).
+    // Parses a CSV and List of Maps (header -> value).
     public List<Map<String, String>> readCSVFile() {
         List<Map<String, String>> fileContents = new ArrayList<>();
 
