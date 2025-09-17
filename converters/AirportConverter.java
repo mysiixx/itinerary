@@ -14,20 +14,16 @@ public class AirportConverter {
 
     private FileManager lookupFile;
     private List<Map<String, String>> airportList;
-    private String input;
 
     public AirportConverter() {
         this.lookupFile = new FileManager(AIRPORT_LOOKUP_PATH);
         this.airportList = this.lookupFile.readCSVFile();
-
-        // TODO: TEMP INPUT TESTING
-        this.input = "#EDW";
     }
 
-    public String getIataName() {
+    public String getIataName(String inputCode) {
         String result = "ERROR: Airport IATA code not found!";
         for(Map<String, String> row : this.airportList) {
-            if(row.get(IATA_CODE).equals(this.input)) {
+            if(row.get(IATA_CODE).equals(inputCode)) {
                 result = row.get(AIRPORT_NAME);
             }
         }
@@ -35,10 +31,10 @@ public class AirportConverter {
         return result;
     }
 
-    public String getIcaoName() {
+    public String getIcaoName(String inputCode) {
         String result = "ERROR: Airport ICAO code not found!";
         for(Map<String, String> row : this.airportList) {
-            if(row.get(ICAO_CODE).equals(this.input)) {
+            if(row.get(ICAO_CODE).equals(inputCode)) {
                 result = row.get(AIRPORT_NAME);
             }
         }
@@ -46,14 +42,17 @@ public class AirportConverter {
         return result;
     }
 
-    public void getAirportCodeEncoding() {
+    public String getCodeType(String inputCode) {
         String regexICAO = "#{2}[A-Z]{4}";
         String regexIATA = "#{1}[A-Z]{3}";
+        String result = "ERROR: Code type not found";
 
-        if(this.input.matches(regexICAO)) {
-            System.out.println(ICAO_CODE);
-        } else if(this.input.matches(regexIATA)) {
-            System.out.println(IATA_CODE);
+        if(inputCode.matches(regexICAO)) {
+            result = ICAO_CODE;
+        } else if(inputCode.matches(regexIATA)) {
+            result = IATA_CODE;
         }
+
+        return result;
     }
 }
