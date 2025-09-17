@@ -54,7 +54,7 @@ public class FileManager {
                 Map<String, String> valueMap = new HashMap<>();
 
                 for(int i = 0; i < headers.length && i < values.length; i++) {
-                    valueMap.put(headers[i], values[i]);
+                    valueMap.put(headers[i].trim(), values[i].trim());
                 }
                 fileContents.add(valueMap);
             }
