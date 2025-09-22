@@ -4,7 +4,9 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,12 +22,12 @@ public class FileManager {
     }
     
     public void createFile() {
-        File dir = new File(this.FILE_PATH);
-        if(!dir.exists()) {
+        File dir = new File(this.FILE_PATH).getParentFile();
+        if(dir != null && !dir.exists()) {
             dir.mkdirs();
         }
 
-        if(!fileExists(this.FILE_PATH)) {
+        if(!fileExists()) {
             File file = new File(this.FILE_PATH);
 
             try {
@@ -44,9 +46,8 @@ public class FileManager {
             String line = reader.readLine();
             if(line == null) return fileContents;
 
-            // Reads the headers into an array & initializes the Map with given column
+            // Reads the headers into an array
             String[] headers = line.split(",");
-            fileContents.add(new HashMap<>());
             
             // Read the values into the Map
             while((line = reader.readLine()) != null) {
@@ -80,8 +81,22 @@ public class FileManager {
         return fileContents;
     }
 
-    public boolean fileExists(String fileName) {
-        File file = new File(this.FILE_PATH + "/" + fileName);
+    public void writeFile(List<String> lines) {
+        if(!fileExists()) {
+            createFile();
+        }
+
+        try (PrintWriter writer = new PrintWriter(new FileWriter(this.FILE_PATH, false))) {
+            for(String line : lines) {
+                writer.println(line);
+            }
+        } catch (IOException e) {
+            System.out.println("ERROR: " + e.getMessage());
+        }
+    }
+
+    public boolean fileExists() {
+        File file = new File(this.FILE_PATH);
         return file.exists();
     }
 }
