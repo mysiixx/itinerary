@@ -8,49 +8,49 @@ import java.util.regex.Pattern;
 import io.FileManager;
 
 public class TextReplacer {
-    private final String INPUT_PATH = "./input.txt";
-    private final String ERROR_NO_TEXT = "ERROR: No text found";
     private final String CODE_REGEX = "#{1,2}[A-Z]{3,4}";
     private final Pattern CODE_PATTERN = Pattern.compile(this.CODE_REGEX);
 
-    private FileManager fileManager;
+    private FileManager outputFile;
     private AirportConverter airportConverter;
     private List<String> fileContents;
+    private List<String> airportNames;
+    private List<String> airportCodes;
 
-    public TextReplacer(AirportConverter airportConverter) {
-        this.fileManager = new FileManager(INPUT_PATH);
+    public TextReplacer(FileManager inputFile, FileManager outputFile, AirportConverter airportConverter) {
         this.airportConverter = airportConverter;
-        this.fileContents = fileManager.readFile();
+        this.fileContents = inputFile.readFile();
+        this.outputFile = outputFile;
+        this.airportCodes = new ArrayList<>();
+        this.airportNames = new ArrayList<>();
     }
 
     // TODO: Fix output for multiple lines of input
     public List<String> changeFlightText() {
-        List<String> airportCodes = new ArrayList<>();
-        List<String> airportNames = new ArrayList<>();
         List<String> results = new ArrayList<>();
 
         // Finds airport codes from a String and adds them to a List
-        for(String line : fileContents) {
-            airportCodes.addAll(extractAirportCode(line));
+        for(String line : this.fileContents) {
+            this.airportCodes.addAll(extractAirportCode(line));
             
             // Converts all airport codes to airport names
-            for(String code : airportCodes) {
+            for(String code : this.airportCodes) {
                 String codeType = this.airportConverter.getCodeType(code);
                 if(codeType.equals(this.airportConverter.ICAO_CODE)) {
-                    airportNames.add(this.airportConverter.getICAOName(code));
+                    this.airportNames.add(this.airportConverter.getICAOName(code));
                 } else if(codeType.equals(this.airportConverter.IATA_CODE)) {
-                    airportNames.add(this.airportConverter.getIATAName(code));
+                    this.airportNames.add(this.airportConverter.getIATAName(code));
                 }
             }
 
-            // TODO: Separate error messages
-            if(isValidContent(airportNames)) {
-                results.add(replaceCodesWithNames(line, airportNames));
+            if(isValidContent(this.airportNames, this.airportCodes.size())) {
+                results.add(replaceCodesWithNames(line));
+            } else {
+                results.add(line);
             }
         }
-        
-        if(results.size() == 0) results.add(ERROR_NO_TEXT);
 
+        this.outputFile.writeFile(results);
         return results;
     }
 
@@ -65,22 +65,27 @@ public class TextReplacer {
         return extractedCodes;
     }
 
-    private String replaceCodesWithNames(String line, List<String> airportNames) {
+    private String replaceCodesWithNames(String line) {
         Matcher matcher = this.CODE_PATTERN.matcher(line);
 
         while(matcher.find()) {
             String code = matcher.group().trim();
-            line = line.replace(code, airportNames.get(0));
-            airportNames.remove(0);
+            line = line.replace(code, this.airportNames.get(0));
+            this.airportNames.remove(0);
         }
 
         return line;
     }
 
-    // Checks if content has errors
-    private boolean isValidContent(List<String> content) {
+    // Checks if content is valid
+    private boolean isValidContent(List<String> content, int amountOfCodes) {
+        if(content.size() < amountOfCodes) return false;
+
         for(String line : content) {
-            if(line.toLowerCase().contains("error")) return false;
+            if(line.toLowerCase().contains("error")) {
+                System.out.println(line);
+                return false;
+            }
         }
 
         return true;
