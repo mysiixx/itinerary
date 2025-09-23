@@ -1,23 +1,36 @@
 package converters;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import io.FileManager;
 
 public class AirportConverter {
+    private final String CODE_REGEX = "#{1,2}[A-Z]{3,4}";
+    private final Pattern CODE_PATTERN = Pattern.compile(this.CODE_REGEX);
     private final String ISO_COUNTRY = "iso_country";
     private final String AIRPORT_NAME = "name";
     private final String MUNICIPALITY = "municipality";
     private final String COORDINATES = "coordinates";
     private final String regexICAO = "#{2}[A-Z]{4}";
     private final String regexIATA = "#{1}[A-Z]{3}";
+    
+    private List<Map<String, String>> airportList;
+    private List<String> fileContents;
+    private List<String> airportNames;
+    private List<String> airportCodes;
+
     final String ICAO_CODE = "icao_code";
     final String IATA_CODE = "iata_code";
+    
 
-    private List<Map<String, String>> airportList;
-
-    public AirportConverter(FileManager airportLookup) {
+    public AirportConverter(FileManager airportLookup, FileManager inputFile, FileManager outputFile) {
+        this.fileContents = inputFile.readFile();
+        this.airportCodes = new ArrayList<>();
+        this.airportNames = new ArrayList<>();
         this.airportList = airportLookup.readCSVFile();
     }
 
@@ -86,6 +99,71 @@ public class AirportConverter {
         }
 
         return false;
+    }
+
+    // TODO: Fix output for multiple lines of input
+    public List<String> changeFlightText() {
+        List<String> results = new ArrayList<>();
+
+        // Finds airport codes from a String and adds them to a List
+        for(String line : this.fileContents) {
+            this.airportCodes.addAll(extractAirportCode(line));
+            
+            // Converts all airport codes to airport names
+            for(String code : this.airportCodes) {
+                String codeType = getCodeType(code);
+                if(codeType.equals(this.ICAO_CODE)) {
+                    this.airportNames.add(getICAOName(code));
+                } else if(codeType.equals(this.IATA_CODE)) {
+                    this.airportNames.add(getIATAName(code));
+                }
+            }
+
+            if(isValidContent(this.airportNames, this.airportCodes.size())) {
+                results.add(replaceCodesWithNames(line));
+            } else {
+                results.add(line);
+            }
+        }
+
+        return results;
+    }
+
+    private List<String> extractAirportCode(String input) {
+        List<String> extractedCodes = new ArrayList<>();
+        Matcher matcher = this.CODE_PATTERN.matcher(input);
+
+        while(matcher.find()) {
+            extractedCodes.add(matcher.group().trim());
+        }
+
+        return extractedCodes;
+    }
+
+    private String replaceCodesWithNames(String line) {
+        Matcher matcher = this.CODE_PATTERN.matcher(line);
+
+        while(matcher.find()) {
+            String code = matcher.group().trim();
+            line = line.replace(code, this.airportNames.get(0));
+            this.airportNames.remove(0);
+        }
+
+        return line;
+    }
+
+    // Checks if airport name content is valid
+    private boolean isValidContent(List<String> names, int amountOfCodes) {
+        if(names.size() < amountOfCodes) return false;
+
+        for(String line : names) {
+            if(line.toLowerCase().contains("error")) {
+                System.out.println(line);
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private boolean isEmpty(String value) {

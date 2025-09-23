@@ -1,7 +1,6 @@
 import java.util.List;
 
 import converters.AirportConverter;
-import converters.TextReplacer;
 import io.FileManager;
 
 
@@ -36,24 +35,21 @@ public class Prettifier {
             System.out.println("Airport lookup not found");
             return;
         }
+
+        FileManager outputFile = new FileManager(args[1]);
         
         // Check if airport lookup is malformed
-        AirportConverter ac = new AirportConverter(airportLookup);
+        AirportConverter ac = new AirportConverter(airportLookup, inputFile, outputFile);
         if(ac.isMalformedContent()) {
             System.out.println("Airport lookup malformed");
             return;
         }
 
-        FileManager outputFile = new FileManager(args[1]);
-
-        TextReplacer textReplacer = new TextReplacer(inputFile, outputFile, ac);
-        List<String> text = textReplacer.changeFlightText();
+        List<String> text = ac.changeFlightText();
+        outputFile.writeFile(text);
         System.out.println("OUTPUT:");
         for(String line : text) {
             System.out.println("* " + line);
         }
-
-        ac.isMalformedContent();
-        //System.out.println(ac.getIATAName("HAJ"));
     }
 }
