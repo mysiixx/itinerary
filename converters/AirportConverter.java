@@ -9,14 +9,14 @@ import java.util.regex.Pattern;
 import io.FileManager;
 
 public class AirportConverter {
-    private final String CODE_REGEX = "#{1,2}[A-Z]{3,4}";
+    private final String CODE_REGEX = "\\*?#{1,2}[A-Z]{3,4}";
     private final Pattern CODE_PATTERN = Pattern.compile(this.CODE_REGEX);
     private final String ISO_COUNTRY = "iso_country";
     private final String AIRPORT_NAME = "name";
     private final String MUNICIPALITY = "municipality";
     private final String COORDINATES = "coordinates";
-    private final String regexICAO = "#{2}[A-Z]{4}";
-    private final String regexIATA = "#{1}[A-Z]{3}";
+    private final String regexICAO = "\\*?#{2}[A-Z]{4}";
+    private final String regexIATA = "\\*?#[A-Z]{3}";
     
     private List<Map<String, String>> airportList;
 
@@ -28,30 +28,32 @@ public class AirportConverter {
         this.airportList = airportLookup.readCSVFile();
     }
 
-    public String getIATAName(String inputCode) {
+    public String getIATAName(String inputCode, boolean isCityCode) {
         String result = "ERROR: Airport IATA code not found";
         if(inputCode.contains("#")) inputCode = inputCode.replaceAll("#", "");
+        if(isCityCode) inputCode = inputCode.replace("*", "");
 
         for(Map<String, String> row : this.airportList) {
             if(row == null) continue;
             if(inputCode.equals(row.get(IATA_CODE))) {
-                result = row.get(AIRPORT_NAME);
-                break;
+                result = isCityCode ? row.get(MUNICIPALITY) : row.get(AIRPORT_NAME);
+                System.out.println(isCityCode);
+                System.out.println(isCityCode ? row.get(MUNICIPALITY) : row.get(AIRPORT_NAME));
             }
         }
 
         return result;
     }
 
-    public String getICAOName(String inputCode) {
+    public String getICAOName(String inputCode, boolean isCityCode) {
         String result = "ERROR: Airport ICAO code not found";
         if(inputCode.contains("#")) inputCode = inputCode.replaceAll("#", "");
+        if(isCityCode) inputCode = inputCode.replace("*", "");
 
         for(Map<String, String> row : this.airportList) {
             if(row == null) continue;
             if(inputCode.equals(row.get(ICAO_CODE))) {
-                result = row.get(AIRPORT_NAME);
-                break;
+                result = isCityCode ? row.get(MUNICIPALITY) : row.get(AIRPORT_NAME);
             }
         }
 
@@ -95,7 +97,6 @@ public class AirportConverter {
         return false;
     }
 
-    // TODO: Fix output for multiple lines of input
     public String changeFlightText(String input) {
         List<String> airportNames = new ArrayList<>();
         List<String> airportCodes = new ArrayList<>();
@@ -108,10 +109,11 @@ public class AirportConverter {
             // Keeps code if name is not found
             for(String code : airportCodes) {
                 String codeType = getCodeType(code);
+                boolean isCityCode = isCityCode(code);
                 if(codeType.equals(this.ICAO_CODE)) {
-                    airportNames.add(getICAOName(code));
+                    airportNames.add(getICAOName(code, isCityCode));
                 } else if(codeType.equals(this.IATA_CODE)) {
-                    airportNames.add(getIATAName(code));
+                    airportNames.add(getIATAName(code, isCityCode));
                 } else {
                     airportNames.add(code);
                 }
@@ -120,6 +122,10 @@ public class AirportConverter {
 
 
         return result;
+    }
+
+    public boolean isCityCode(String inputCode) {
+        return inputCode.charAt(0) == '*';
     }
 
     private List<String> extractAirportCode(String input) {
