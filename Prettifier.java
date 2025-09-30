@@ -55,8 +55,25 @@ public class Prettifier {
         List<String> inpList = inputFile.readFile();
         List<String> outList = new ArrayList<>();
 
-        // TODO: Fix time converting, works by itself but not in this loop
+
+        boolean lastWasEmpty = false;
         for(String line : inpList) {
+            // Replaces whitespace chars with newline chars
+            line = line.replace("\\v", "\n")
+            .replace("\\f", "\n")
+            .replace("\\r", "\n")
+            .trim();
+
+            // Keeps track of empty lines and only adds one if there is multiple
+            if(line.isEmpty()) {
+                if(lastWasEmpty) continue;
+
+                lastWasEmpty = true;
+                outList.add("");
+                continue;
+            }
+            lastWasEmpty = false;
+
             if(dateTimeConverter.isDate(line)) {
                 String result = dateTimeConverter.convertDate(line);
                 outList.add(result);
@@ -66,14 +83,16 @@ public class Prettifier {
             } else if(dateTimeConverter.is24HourTime(line)) {
                 String result = dateTimeConverter.convert24HourTime(line);
                 outList.add(result);
-            } else {
+            } else if(line.equals(airportConverter.REGEX_CODE)) {
                 outList.add(airportConverter.changeFlightText(line));
+            } else {
+                outList.add(line);
             }
         }
 
-        System.out.println("OUTPUT:");
+        System.out.println(":.__***OUTPUT***__.:");
         for(String line : outList) {
-            System.out.println("* " + line);
+            System.out.println("-* " + line);
         }
 
         outputFile.writeFile(outList);
