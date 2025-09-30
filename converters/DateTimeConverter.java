@@ -9,9 +9,9 @@ public class DateTimeConverter {
     private final DateTimeFormatter FORMATTER_DATE = DateTimeFormatter.ofPattern("dd MMM yyyy");
     private final DateTimeFormatter FORMATTER_T12 = DateTimeFormatter.ofPattern("hh:mma (xxx)");
     private final DateTimeFormatter FORMATTER_T24 = DateTimeFormatter.ofPattern("HH:mm (xxx)");
-    private final String REGEX_DATE = "D\\(([^)]+)\\)";
-    private final String REGEX_T12 = "T12\\(([^)]+)\\)";
-    private final String REGEX_T24 = "T24\\(([^)]+)\\)";
+    private final String REGEX_DATE = "D\\((\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2}))\\)";
+    private final String REGEX_T12 = "T12\\((\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2}))\\)";
+    private final String REGEX_T24 = "T24\\((\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2}))\\)";
     private final Pattern PATTERN_DATE;
     private final Pattern PATTERN_T12;
     private final Pattern PATTERN_T24;
