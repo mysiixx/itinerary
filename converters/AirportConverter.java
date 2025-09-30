@@ -9,14 +9,14 @@ import java.util.regex.Pattern;
 import io.FileManager;
 
 public class AirportConverter {
-    private final String CODE_REGEX = "\\*?#{1,2}[A-Z]{3,4}";
-    private final Pattern CODE_PATTERN = Pattern.compile(this.CODE_REGEX);
+    public final String REGEX_CODE = "\\*?#{1,2}[A-Z]{3,4}";
     private final String ISO_COUNTRY = "iso_country";
     private final String AIRPORT_NAME = "name";
     private final String MUNICIPALITY = "municipality";
     private final String COORDINATES = "coordinates";
-    private final String regexICAO = "\\*?#{2}[A-Z]{4}";
-    private final String regexIATA = "\\*?#[A-Z]{3}";
+    private final String REGEX_ICAO = "\\*?#{2}[A-Z]{4}";
+    private final String REGEX_IATA = "\\*?#[A-Z]{3}";
+    private final Pattern PATTERN_CODE;
     
     private List<Map<String, String>> airportList;
 
@@ -25,6 +25,7 @@ public class AirportConverter {
     
 
     public AirportConverter(FileManager airportLookup) {
+        this.PATTERN_CODE = Pattern.compile(this.REGEX_CODE);
         this.airportList = airportLookup.readCSVFile();
     }
 
@@ -63,9 +64,9 @@ public class AirportConverter {
     public String getCodeType(String inputCode) {
         String result = "ERROR: Code type not found";
 
-        if(inputCode.matches(this.regexICAO)) {
+        if(inputCode.matches(this.REGEX_ICAO)) {
             result = this.ICAO_CODE;
-        } else if(inputCode.matches(this.regexIATA)) {
+        } else if(inputCode.matches(this.REGEX_IATA)) {
             result = this.IATA_CODE;
         }
 
@@ -109,13 +110,25 @@ public class AirportConverter {
             // Keeps code if name is not found
             for(String code : airportCodes) {
                 String codeType = getCodeType(code);
+                String name = "";
                 boolean isCityCode = isCityCode(code);
                 if(codeType.equals(this.ICAO_CODE)) {
-                    airportNames.add(getICAOName(code, isCityCode));
+                    name = getICAOName(code, isCityCode);
+                    airportNames.add(name);
                 } else if(codeType.equals(this.IATA_CODE)) {
-                    airportNames.add(getIATAName(code, isCityCode));
+                    name = getIATAName(code, isCityCode);
+                    airportNames.add(name);
                 } else {
                     airportNames.add(code);
+                    name = "ERROR: Code not found";
+                }
+
+                // Prints out error messages if there are any
+                if(codeType.contains("ERROR")) {
+                    System.out.println(codeType);
+                }
+                if(name.contains("ERROR")) {
+                    System.out.println(name);
                 }
             }
             result = replaceCodesWithNames(airportNames, input);
@@ -130,7 +143,7 @@ public class AirportConverter {
 
     private List<String> extractAirportCode(String input) {
         List<String> extractedCodes = new ArrayList<>();
-        Matcher matcher = this.CODE_PATTERN.matcher(input);
+        Matcher matcher = this.PATTERN_CODE.matcher(input);
 
         while(matcher.find()) {
             extractedCodes.add(matcher.group().trim());
@@ -140,7 +153,7 @@ public class AirportConverter {
     }
 
     private String replaceCodesWithNames(List<String> airportNames, String line) {
-        Matcher matcher = this.CODE_PATTERN.matcher(line);
+        Matcher matcher = this.PATTERN_CODE.matcher(line);
 
         while(matcher.find()) {
             String code = matcher.group().trim();
