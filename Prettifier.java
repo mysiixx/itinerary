@@ -58,11 +58,11 @@ public class Prettifier {
 
         boolean lastWasEmpty = false;
         for(String line : inpList) {
-            // Replaces whitespace chars with newline chars
+            // Replaces backslash sequences
             line = line.replace("\\v", "\n")
-            .replace("\\f", "\n")
-            .replace("\\r", "\n")
-            .trim();
+                .replace("\\f", "\n")
+                .replace("\\r", "\n")
+                .trim();
 
             // Keeps track of empty lines and only adds one if there is multiple
             if(line.isEmpty()) {
@@ -83,18 +83,22 @@ public class Prettifier {
             } else if(dateTimeConverter.is24HourTime(line)) {
                 String result = dateTimeConverter.convert24HourTime(line);
                 outList.add(result);
-            } else if(line.equals(airportConverter.REGEX_CODE)) {
+            } else if(airportConverter.hasAirportCode(line)) {
                 outList.add(airportConverter.changeFlightText(line));
             } else {
                 outList.add(line);
             }
         }
 
-        System.out.println(":.__***OUTPUT***__.:");
+        // Output printing
+        System.out.println("|====================|");
+        System.out.println("|:.__***OUTPUT***__.:|");
+        System.out.println("|====================|");
         for(String line : outList) {
             System.out.println("-* " + line);
         }
 
+        // Writes output to user-specified file
         outputFile.writeFile(outList);
         }
     }
