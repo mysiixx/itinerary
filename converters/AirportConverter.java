@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 import io.FileManager;
 
 public class AirportConverter {
-    public final String REGEX_CODE = "\\*?#{1,2}[A-Z]{3,4}";
+    private final String REGEX_CODE = "\\*?#{1,2}[A-Z]{3,4}";
     private final String ISO_COUNTRY = "iso_country";
     private final String AIRPORT_NAME = "name";
     private final String MUNICIPALITY = "municipality";
@@ -137,7 +137,12 @@ public class AirportConverter {
         return result;
     }
 
-    public boolean isCityCode(String inputCode) {
+    public boolean hasAirportCode(String input) {
+        Matcher matcher = this.PATTERN_CODE.matcher(input);
+        return matcher.find();
+    }
+
+    private boolean isCityCode(String inputCode) {
         return inputCode.charAt(0) == '*';
     }
 
