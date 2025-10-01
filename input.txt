@@ -1,0 +1,47 @@
+1. D(2022-05-09T08:07Z)
+
+2. Your flight departs from #HEJ, and your destination is ##EDW.
+
+
+
+
+3. T12(2069-04-24T19:18-02:00)
+4. T12(2080-05-04T14:54Z)
+5. T12(1980-02-17T03:30+11:00)\v
+6. T24(1980-02-17T03:30+11:00)\v
+7. T12(2029-09-04T03:09Z)
+8. T24(2032-07-17T04:08+13:00)
+
+
+9. Should be converted ---- \v\f\r
+10. Should be converted ---- \r\r\r
+11. Should be converted ---- \f\f\f
+12. Should be converted ---- \v\v\v
+13. Should not be converted ---- /v/f/r
+14. Should not be converted ---- /r/r/r
+15. Should not be converted ---- /f/f/f
+16. Should not be converted ---- /v/v/v
+
+\v\f\r 17. ---- Should be converted ---- \r\v\f
+
+
+18. Your flight departs from #HAJ, and your destination is ##EAAW.
+19. Your flight departs from *#HEJ, and your destination is ##EDAW.
+
+20. T24(2084-04-13T17:54Z)
+21. T24(2024-07-23T15:29-11:00)
+22. T24(2042-09-01T21:43Z)
+
+
+23. Your flight departs from *#HAJ, and your destination is *##EDDW.
+24. Your flight departs from ##EDDW, and your destination is #HAJ.
+25. T12(2007-04-05T12:30Z)
+
+
+
+26. D(2022-05-09T08:07-2:00)\f
+27. T13(2007-04-05T12:30-02:00)\r
+28. T12(2007-04-05T12:30-2:00)\v
+29. D(2022-05-09T08:07+2:00)\f
+30. T13(2007-04-05T12:30+02:00)\r
+31. T12(2007-04-05T12:30+2:00)\v
