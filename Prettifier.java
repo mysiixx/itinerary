@@ -12,21 +12,22 @@ public class Prettifier {
         String usage = "Itinerary usage:\r\n" +
                         "$ java Prettifier.java <input.txt> <output.txt> <airport-lookup.csv>";
 
-        String inputPath = args[0];
-        String outputPath = args[1];
-        String lookupPath = args[2];
-
         // Check if -h argument is provided
         if(args.length > 0
-            && args[0].matches(helpArg)) {
+        && args[0].matches(helpArg)) {
             System.out.println(usage);
             return;
         }
-
+        
         // Check if all 3 arguments are provided
         if(args.length != 3) {
             System.out.println(usage);
+            return;
         }
+        
+        String inputPath = args[0];
+        String outputPath = args[1];
+        String lookupPath = args[2];
 
         // Check if input exists
         FileManager inputFile = new FileManager(inputPath);
