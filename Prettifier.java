@@ -63,6 +63,7 @@ public class Prettifier {
             line = line.replace("\\v", "\n")
                 .replace("\\f", "\n")
                 .replace("\\r", "\n")
+                .replace("\\n", "\n")
                 .trim();
 
             // Keeps track of empty lines and only adds one if there is multiple
